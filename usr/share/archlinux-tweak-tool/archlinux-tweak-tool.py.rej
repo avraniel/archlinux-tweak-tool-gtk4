@@ -1,0 +1,75 @@
+--- usr/share/archlinux-tweak-tool/archlinux-tweak-tool.py
++++ usr/share/archlinux-tweak-tool/archlinux-tweak-tool.py
+@@ -1,5 +1,8 @@
+ #!/usr/bin/env python3
+ 
++import os
++import subprocess
++
+ #------------------------------------------------------------------------------#
+ # MIT License
+ #
+@@ -45,6 +48,33 @@
+ from gi.repository import Gtk, Gdk, Gio, GLib, GObject
+ from datetime import datetime
+ 
++#------------------------------------------------------------------------------#
++# Niri Wayland Support Functions
++#------------------------------------------------------------------------------#
++
++def is_niri_wayland():
++    """Detect if running under Niri Wayland compositor"""
++    session_type = os.environ.get('XDG_SESSION_TYPE', '').lower()
++    desktop = os.environ.get('XDG_SESSION_DESKTOP', '').lower()
++    return session_type == 'wayland' and 'niri' in desktop
++
++def setup_niri_display():
++    """Setup display access for Niri Wayland"""
++    if is_niri_wayland():
++        print("✓ Niri Wayland detected - setting up display access")
++        subprocess.run(['xhost', '+SI:localuser:root'], check=False, stderr=subprocess.DEVNULL)
++        os.environ['GDK_BACKEND'] = 'wayland'
++        return True
++    return False
++
++def cleanup_niri_display():
++    """Cleanup display access after app closes"""
++    if is_niri_wayland():
++        print("✓ Cleaning up Niri display access")
++        subprocess.run(['xhost', '-SI:localuser:root'], check=False, stderr=subprocess.DEVNULL)
++
++#------------------------------------------------------------------------------#
++
+ class ArchlinuxTweakTool(Gtk.Application):
+ 
+     #--------------------------------------------------------------------------#
+@@ -55,6 +85,9 @@
+         Gtk.Application.__init__(self, application_id="arcolinux.tweaktool",
+                                  flags=Gio.ApplicationFlags.FLAGS_NONE)
+ 
++        # Setup Niri display access
++        setup_niri_display()
++
+         GLib.set_application_name('ArchLinux Tweak Tool')
+         GLib.set_prgname('archlinux-tweak-tool')
+ 
+@@ -6100,6 +6133,9 @@
+     def on_shutdown(self, *args):
+         print("Quitting now")
+ 
++        # Cleanup Niri display access
++        cleanup_niri_display()
++
+         # Quit the application
+         self.quit()
+ 
+@@ -6135,6 +6171,9 @@
+ 
+         # Set the theme to the one in settings
+         gtk_theme = self.settings.get_string("gtk-theme")
++        if not Gtk.Settings.get_default():
++            print("⚠ Warning: Could not get GTK settings (expected on Niri/Wayland)")
++            return
+         Gtk.Settings.get_default().set_property("gtk-theme-name", gtk_theme)
+ 
+         # Set the icon theme to the one in settings
