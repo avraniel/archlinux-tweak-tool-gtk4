@@ -1,8 +1,23 @@
+<div align="center">
+
 # ArchLinux Tweak Tool (ATT)
+
+**A graphical toolkit for Arch-based Linux customization and maintenance.**
+
+![Platform](https://img.shields.io/badge/Platform-Arch%20Linux-2563EB?style=for-the-badge) ![Technology](https://img.shields.io/badge/Technology-GTK4-E63946?style=for-the-badge)
+
+[Releases](https://github.com/avraniel/archlinux-tweak-tool-gtk4/releases) · [Issues](https://github.com/avraniel/archlinux-tweak-tool-gtk4/issues)
+
+</div>
+
+---
 
 A comprehensive, user-friendly graphical application for customizing and maintaining Arch-based Linux systems. ATT provides an intuitive interface to manage system configurations, themes, packages, and services without requiring command-line expertise.
 
 # Installation
+
+> [!WARNING]
+> The legacy repository configuration below disables signature verification. Do not use it unless you understand and accept the risks; prefer a verified package source. Back up your system before changing package configuration.
 
 Add the nemesis_repo to your /etc/pacman.conf and update your system.
 
@@ -15,7 +30,7 @@ Server = https://erikdubois.github.io/$repo/$arch
 Then install 
 
 ```
-sudo pacman -S archlinux-tweak-tool-gtk4-git.
+sudo pacman -S archlinux-tweak-tool-gtk4-git
 ```
 
 ## Gallery
